@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        run: python -m unittest discover tests -v
+      - name: Build single-file exe
+        run: >-
+          python -m PyInstaller --noconfirm --onefile --windowed
+          --name MabuUninstaller
+          --icon assets/mabu-uninstaller.ico
+          --add-data "assets/mabu-uninstaller.ico;assets"
+          --add-data "assets/mabu-uninstaller.png;assets"
+          main.py
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: cmd
+        run: build_installer.bat
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MabuUninstaller
+          path: |
+            dist/MabuUninstaller.exe
+            dist/MabuUninstaller-Setup-*.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: MabuUninstaller
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            MabuUninstaller.exe
+            MabuUninstaller-Setup-*.exe
+          generate_release_notes: true

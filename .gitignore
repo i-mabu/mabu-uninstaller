@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# ローカル生成物
+*.zip
+screenshot*.png
+!docs/screenshot.png
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
