@@ -1,2 +1,2 @@
-# 新しい Qt は Windows の icuuc.dll に依存するため、互換性のため固定する
+# 💡 新しい Qt は Windows の icuuc.dll に依存するため、互換性のため固定する
 PySide6-Essentials==6.6.3.1

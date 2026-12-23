@@ -1,6 +1,4 @@
-# ------------------
-# Mabu Uninstaller 起動用エントリポイント
-# ------------------
+# 🚀 Mabu Uninstaller 起動用エントリポイント
 
 from app import main
 

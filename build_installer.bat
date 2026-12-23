@@ -1,7 +1,5 @@
 @echo off
-rem ------------------------------------------------------------
-rem Mabu Uninstaller インストーラーのビルド (Inno Setup 6 が必要)
-rem ------------------------------------------------------------
+rem 📌 Mabu Uninstaller インストーラーのビルド (Inno Setup 6 が必要)
 setlocal
 cd /d %~dp0
 

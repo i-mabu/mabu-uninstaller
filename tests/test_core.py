@@ -1,6 +1,4 @@
-# ------------------
-# core.py のテスト
-# ------------------
+# 🧪 core.py のテスト
 
 import os
 import sys
@@ -102,7 +100,7 @@ class LeftoverScanTest(unittest.TestCase):
             path = os.path.join(base, key)
             os.makedirs(path)
             self.roots[key] = path
-        # 残骸らしいものを作る
+        # 💡 残骸らしいものを作る
         os.makedirs(os.path.join(self.roots["roaming"], "SampleApp"))
         with open(
             os.path.join(self.roots["roaming"], "SampleApp", "config.json"),
@@ -223,18 +221,18 @@ class FindAppProcessesTest(unittest.TestCase):
                                 r"C:\Program Files\SampleApp\sample.exe"),
             core.RunningProcess(101, "helper.exe",
                                 r"C:\Program Files\SampleApp\bin\helper.exe"),
-            # 似た名前の別フォルダは拾わない
+            # 💡 似た名前の別フォルダは拾わない
             core.RunningProcess(102, "sample.exe",
                                 r"C:\Program Files\SampleApp2\sample.exe"),
-            # 同名でも場所が違えば拾わない
+            # 💡 同名でも場所が違えば拾わない
             core.RunningProcess(103, "sample.exe",
                                 r"C:\Users\user\Downloads\sample.exe"),
-            # システムプロセスは拾わない
+            # 💡 システムプロセスは拾わない
             core.RunningProcess(104, "explorer.exe",
                                 r"C:\Program Files\SampleApp\explorer.exe"),
             core.RunningProcess(105, "svchost.exe",
                                 r"C:\Windows\System32\svchost.exe"),
-            # パス不明は拾わない
+            # 📁 パス不明は拾わない
             core.RunningProcess(106, "sample.exe", ""),
         ]
 
@@ -710,14 +708,14 @@ class ContextMenuTest(unittest.TestCase):
             self.apps, r"C:\Program Files\SampleApp", env=self.env
         )
         self.assertEqual(found.name, "SampleApp")
-        # より深いインストール先が優先される
+        # 🚀 より深いインストール先が優先される
         found = core.find_app_for_path(
             self.apps,
             r"C:\Program Files\SampleApp\Plugins\Plugin\plugin.exe",
             env=self.env,
         )
         self.assertEqual(found.name, "SamplePlugin")
-        # 似た名前の別フォルダは当たらない
+        # 💡 似た名前の別フォルダは当たらない
         self.assertIsNone(
             core.find_app_for_path(
                 self.apps,

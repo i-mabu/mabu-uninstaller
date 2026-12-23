@@ -1,7 +1,5 @@
-# ------------------
-# Mabu Uninstaller の中核処理
+# 🔧 Mabu Uninstaller の中核処理
 # レジストリ読み取り・残骸スキャン・書き出しなど、画面に依存しない部分
-# ------------------
 
 from __future__ import annotations
 
@@ -26,9 +24,7 @@ APP_VERSION = "0.12.0"
 
 UNINSTALL_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
 
-# ------------------
-# データ型
-# ------------------
+# 🧩 データ型
 
 
 @dataclass
@@ -52,7 +48,7 @@ class InstalledApp:
     system_component: bool = False
     windows_installer: bool = False
     no_remove: bool = False
-    # Microsoft Store アプリ（Appx / MSIX）用
+    # 💡 Microsoft Store アプリ（Appx / MSIX）用
     is_store: bool = False
     package_full_name: str = ""
     package_family_name: str = ""
@@ -87,10 +83,10 @@ class LeftoverItem:
     registry_hive: str = ""
     registry_view: int = 64
     checked: bool = False
-    # スタートアップ（Runキー）用
+    # 💡 スタートアップ（Runキー）用
     registry_key: str = ""
     registry_value_name: str = ""
-    # タスクスケジューラ用
+    # 💡 タスクスケジューラ用
     task_name: str = ""
     task_path: str = ""
 
@@ -110,9 +106,7 @@ class LeftoverItem:
         return "高" if self.confidence == "high" else "中"
 
 
-# ------------------
-# 表示用フォーマット
-# ------------------
+# 🎨 表示用フォーマット
 
 
 def format_size(size_bytes: int) -> str:
@@ -140,9 +134,7 @@ def parse_install_date(raw: object) -> str:
     return ""
 
 
-# ------------------
-# アンインストールコマンドの整形
-# ------------------
+# 🤖 アンインストールコマンドの整形
 
 
 def clean_path_value(raw: object) -> str:
@@ -165,7 +157,7 @@ def prepare_uninstall_command(app: InstalledApp, quiet: bool = False) -> str:
     """
     if app.is_store:
         full_name = app.package_full_name.strip()
-        # パッケージ名として妥当な文字だけを許可する（コマンド注入防止）
+        # 🤖 パッケージ名として妥当な文字だけを許可する（コマンド注入防止）
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._~-]*", full_name):
             return ""
         return (
@@ -211,9 +203,7 @@ def guess_exe_path(app: InstalledApp) -> str:
     return icon
 
 
-# ------------------
-# レジストリからの一覧取得
-# ------------------
+# 📌 レジストリからの一覧取得
 
 
 def app_from_values(
@@ -344,9 +334,7 @@ def _info_score(app: InstalledApp) -> int:
     return score
 
 
-# ------------------
-# 残骸スキャン
-# ------------------
+# 📌 残骸スキャン
 
 _GENERIC_TOKENS = {
     "the", "for", "and", "windows", "microsoft", "software", "app",
@@ -424,10 +412,10 @@ def is_protected(path: str, env: dict[str, str] | None = None) -> bool:
     normalized = os.path.normcase(os.path.normpath(path))
     if normalized in protected_paths(env):
         return True
-    # ドライブ直下は常に保護する
+    # 💡 ドライブ直下は常に保護する
     if re.fullmatch(r"[a-z]:\\?", normalized):
         return True
-    # Windows フォルダ配下は候補にしない
+    # 💡 Windows フォルダ配下は候補にしない
     system_root = os.path.normcase(
         os.path.normpath((env or os.environ).get("SystemRoot", r"C:\Windows"))
     )
@@ -500,9 +488,7 @@ def scan_leftovers(
             item.checked = item.confidence == "high"
             items[key] = item
 
-    # ------------------
-    # インストール先フォルダ
-    # ------------------
+    # 🚀 インストール先フォルダ
     location = app.install_location
     if location and os.path.isdir(location) and not is_protected(location, env):
         add(
@@ -515,9 +501,7 @@ def scan_leftovers(
             )
         )
 
-    # ------------------
-    # Store アプリのデータフォルダ（Local\Packages\<FamilyName>）
-    # ------------------
+    # 📌 Store アプリのデータフォルダ（Local\Packages\<FamilyName>）
     if app.is_store and app.package_family_name:
         local_root = scan_roots.get("local", "")
         if local_root:
@@ -537,9 +521,7 @@ def scan_leftovers(
                     )
                 )
 
-    # ------------------
-    # AppData / ProgramData / Documents の直下と発行元フォルダ内
-    # ------------------
+    # 📌 AppData / ProgramData / Documents の直下と発行元フォルダ内
     base_labels = {
         "roaming": "AppData (Roaming)",
         "local": "AppData (Local)",
@@ -562,7 +544,7 @@ def scan_leftovers(
                 confidence = match
                 reason = f"{label} にアプリ名と一致するフォルダ"
                 if root_key == "documents":
-                    # ユーザーデータの可能性があるため初期チェックはしない
+                    # 👤 ユーザーデータの可能性があるため初期チェックはしない
                     confidence = "medium"
                     reason = f"{label} のフォルダ（ユーザーデータの可能性あり）"
                 if not is_protected(child.path, env):
@@ -576,7 +558,7 @@ def scan_leftovers(
                         )
                     )
                 continue
-            # 発行元フォルダの中のアプリ名フォルダ
+            # 💡 発行元フォルダの中のアプリ名フォルダ
             if app.publisher and normalize_name(child.name) == normalize_name(
                 app.publisher
             ):
@@ -599,9 +581,7 @@ def scan_leftovers(
                                 )
                             )
 
-    # ------------------
-    # スタートメニューとデスクトップのショートカット
-    # ------------------
+    # 📌 スタートメニューとデスクトップのショートカット
     for root_key in ("start_menu", "start_menu_common", "desktop", "desktop_common"):
         base = scan_roots.get(root_key, "")
         if not base or not os.path.isdir(base):
@@ -625,7 +605,7 @@ def scan_leftovers(
                             confidence=match,
                         )
                     )
-            # アプリ名のスタートメニューフォルダ
+            # 💡 アプリ名のスタートメニューフォルダ
             for dirname in list(dirnames):
                 if _names_match(dirname, app) == "high":
                     folder_path = os.path.join(dirpath, dirname)
@@ -638,9 +618,7 @@ def scan_leftovers(
                         )
                     )
 
-    # ------------------
-    # スタートアップフォルダのショートカット（リンク先で判定）
-    # ------------------
+    # 📌 スタートアップフォルダのショートカット（リンク先で判定）
     for root_key in ("startup", "startup_common"):
         base = scan_roots.get(root_key, "")
         if not base or not os.path.isdir(base):
@@ -672,9 +650,7 @@ def scan_leftovers(
                     )
                 )
 
-    # ------------------
-    # スタートアップ登録（Run / RunOnce キー）
-    # ------------------
+    # 📌 スタートアップ登録（Run / RunOnce キー）
     entries = startup_entries
     if entries is None and include_registry and winreg is not None:
         entries = list_startup_entries()
@@ -697,9 +673,7 @@ def scan_leftovers(
                 )
             )
 
-    # ------------------
-    # タスクスケジューラ
-    # ------------------
+    # 📌 タスクスケジューラ
     tasks = scheduled_tasks
     if tasks is None and include_registry and sys.platform == "win32":
         try:
@@ -719,9 +693,7 @@ def scan_leftovers(
                 )
             )
 
-    # ------------------
-    # レジストリ
-    # ------------------
+    # 📌 レジストリ
     if include_registry and winreg is not None:
         for item in _scan_registry_leftovers(app):
             add(item)
@@ -805,9 +777,7 @@ def _scan_registry_leftovers(app: InstalledApp) -> list[LeftoverItem]:
     return items
 
 
-# ------------------
-# 削除（ゴミ箱とレジストリ）
-# ------------------
+# 📌 削除（ゴミ箱とレジストリ）
 
 
 def send_to_recycle_bin(paths: list[str]) -> tuple[bool, str]:
@@ -900,9 +870,7 @@ def parse_registry_item_path(item: LeftoverItem) -> tuple[str, str]:
     return hive, subkey
 
 
-# ------------------
-# 実行中プロセスの検出と終了（強制削除用）
-# ------------------
+# 🧹 実行中プロセスの検出と終了（強制削除用）
 
 
 @dataclass
@@ -914,7 +882,7 @@ class RunningProcess:
     exe_path: str = ""
 
 
-# 絶対に終了させないシステムプロセス
+# 🧹 絶対に終了させないシステムプロセス
 _PROTECTED_PROCESS_NAMES = {
     "system", "registry", "smss.exe", "csrss.exe", "wininit.exe",
     "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe",
@@ -1088,9 +1056,7 @@ def kill_processes(
 
 
 
-# ------------------
-# Windowsサービスの検出・停止・削除（強制削除用）
-# ------------------
+# 🧹 Windowsサービスの検出・停止・削除（強制削除用）
 
 
 @dataclass
@@ -1112,7 +1078,7 @@ class WindowsService:
         return self.name
 
 
-# 絶対に止めない・消さない中核サービス
+# 💡 絶対に止めない・消さない中核サービス
 _PROTECTED_SERVICE_NAMES = {
     "rpcss", "dcomlaunch", "rpceptmapper", "plugplay", "power",
     "profsvc", "usermanager", "eventlog", "eventsystem", "schedule",
@@ -1320,7 +1286,7 @@ def stop_and_delete_services(
             failures.append(f"{service.label} は名前が不正なため触りません")
             continue
 
-        # 削除前にバックアップ
+        # 💾 削除前にバックアップ
         if backup_dir and sys.platform == "win32":
             try:
                 backup_registry_key(
@@ -1335,7 +1301,7 @@ def stop_and_delete_services(
                 )
                 continue
 
-        # 停止（すでに止まっていればそのまま）
+        # 🧹 停止（すでに止まっていればそのまま）
         query_service_state(service, runner=run)
         if service.state not in ("stopped", ""):
             code, _output = run(["stop", service.name])
@@ -1351,7 +1317,7 @@ def stop_and_delete_services(
                         break
                     wait(0.5)
 
-        # 削除
+        # 💡 削除
         code, _output = run(["delete", service.name])
         if code in (0, 1060):  # 1060 = すでに存在しない
             done.append(service)
@@ -1369,9 +1335,7 @@ def stop_and_delete_services(
 
 
 
-# ------------------
-# スタートアップ登録とタスクスケジューラの検出・削除
-# ------------------
+# 📌 スタートアップ登録とタスクスケジューラの検出・削除
 
 
 @dataclass
@@ -1427,7 +1391,7 @@ def extract_lnk_target(lnk_path: str) -> str:
         data = open(lnk_path, "rb").read()
     except OSError:
         return ""
-    # UTF-16LE で埋め込まれたドライブパスを探す
+    # 📁 UTF-16LE で埋め込まれたドライブパスを探す
     text = data.decode("utf-16le", errors="ignore")
     candidates = re.findall(
         r"[A-Za-z]:\\[^\x00-\x1f\"<>|*?]{1,260}?\.(?:exe|bat|cmd|com)",
@@ -1500,7 +1464,7 @@ def _startup_entry_confidence(
 ) -> str | None:
     if _path_belongs_to_app(entry.command, app, env):
         return "high"
-    # 名前が一致し、実行ファイルがすでに無いものは壊れた残骸として中
+    # 📁 名前が一致し、実行ファイルがすでに無いものは壊れた残骸として中
     exe = parse_service_image_path(entry.command)
     if (
         _names_match(entry.value_name, app) == "high"
@@ -1536,7 +1500,7 @@ def delete_startup_entry(
         hive_handle, key_path, 0, winreg.KEY_SET_VALUE | flag
     ) as key:
         winreg.DeleteValue(key, value_name)
-    # StartupApproved の記録も掃除する（無くてもよい）
+    # 📝 StartupApproved の記録も掃除する（無くてもよい）
     leaf = key_path.rsplit("\\", 1)[-1]
     approved_key = (
         r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer"
@@ -1627,7 +1591,7 @@ def _task_belongs_to_app(
     app: InstalledApp,
     env: dict[str, str] | None = None,
 ) -> bool:
-    # Microsoft の標準タスクには触らない
+    # 💡 Microsoft の標準タスクには触らない
     if task.task_path.lower().startswith("\\microsoft\\"):
         return False
     return _path_belongs_to_app(task.execute, app, env)
@@ -1689,11 +1653,9 @@ def _default_task_runner(args: list[str]) -> tuple[int, str]:
 
 
 
-# ------------------
-# エクスプローラーの右クリックメニュー連携
-# ------------------
+# 📌 エクスプローラーの右クリックメニュー連携
 
-# 登録先（HKCU 配下なので管理者権限不要）
+# 🔐 登録先（HKCU 配下なので管理者権限不要）
 _CONTEXT_MENU_TARGETS = [
     (r"Software\Classes\exefile\shell", "実行ファイル"),
     (r"Software\Classes\lnkfile\shell", "ショートカット"),
@@ -1840,9 +1802,7 @@ def synthetic_app_for_path(path: str) -> InstalledApp:
 
 
 
-# ------------------
-# システムの復元ポイント
-# ------------------
+# 💾 システムの復元ポイント
 
 
 def restore_point_description(app_name: str) -> str:
@@ -1939,9 +1899,7 @@ def _default_restore_runner(args: list[str]) -> tuple[int, str]:
 
 
 
-# ------------------
-# 一括アンインストール
-# ------------------
+# 🚀 一括アンインストール
 
 
 def dedupe_apps(apps: list[InstalledApp]) -> list[InstalledApp]:
@@ -2041,9 +1999,7 @@ def dedupe_services(
     return result
 
 
-# ------------------
-# 削除履歴
-# ------------------
+# 📝 削除履歴
 
 
 @dataclass
@@ -2214,9 +2170,7 @@ def demo_history() -> list[HistoryEntry]:
 
 
 
-# ------------------
-# 一覧の書き出し
-# ------------------
+# 📌 一覧の書き出し
 
 
 def export_apps(apps: list[InstalledApp], fmt: str) -> str:
@@ -2257,7 +2211,7 @@ def export_apps(apps: list[InstalledApp], fmt: str) -> str:
             + "".join(rows)
             + "</table></body></html>\n"
         )
-    # テキスト形式
+    # 💡 テキスト形式
     lines = [f"インストール済みアプリ一覧（{len(apps)} 件）", ""]
     for app in apps:
         lines.append(
@@ -2267,9 +2221,7 @@ def export_apps(apps: list[InstalledApp], fmt: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-# ------------------
-# Microsoft Store アプリ（Appx / MSIX）の一覧取得
-# ------------------
+# 📌 Microsoft Store アプリ（Appx / MSIX）の一覧取得
 
 
 def prettify_package_name(name: str) -> str:
@@ -2345,7 +2297,7 @@ def parse_store_packages(
                 ).strip(),
             )
         )
-    # 同名パッケージ（アーキテクチャ違い等）はバージョンが新しい方を残す
+    # 💡 同名パッケージ（アーキテクチャ違い等）はバージョンが新しい方を残す
     by_family: dict[str, InstalledApp] = {}
     for app in apps:
         key = app.package_family_name or app.package_full_name
@@ -2449,9 +2401,7 @@ def demo_store_apps() -> list[InstalledApp]:
 
 
 
-# ------------------
-# デモ用データ（Windows 以外や画面確認用）
-# ------------------
+# 🧪 デモ用データ（Windows 以外や画面確認用）
 
 
 def demo_apps() -> list[InstalledApp]:

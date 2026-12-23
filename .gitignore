@@ -1,19 +1,19 @@
-# Python
+# 💡 Python
 __pycache__/
 *.py[cod]
 .venv/
 
-# PyInstaller
+# 💡 PyInstaller
 build/
 dist/
 *.spec
 
-# ローカル生成物
+# 💡 ローカル生成物
 *.zip
 screenshot*.png
 !docs/screenshot.png
 
-# OS / エディタ
+# 💡 OS / エディタ
 .DS_Store
 Thumbs.db
 .vscode/

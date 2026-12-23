@@ -1,6 +1,4 @@
-# ------------------
-# 自作アイコン生成（Pillow）
-# ------------------
+# 📌 自作アイコン生成（Pillow）
 """Mabu Uninstaller のアイコンを描いて PNG / ICO を書き出す。"""
 
 from __future__ import annotations
@@ -40,7 +38,7 @@ def draw_icon(size: int = SIZE) -> Image.Image:
     icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     icon.paste(base, (0, 0), mask)
 
-    # うっすらした光の円（合成してから角丸で切り抜く）
+    # 💡 うっすらした光の円（合成してから角丸で切り抜く）
     highlight = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     highlight_draw = ImageDraw.Draw(highlight)
     highlight_draw.ellipse(
@@ -61,7 +59,7 @@ def draw_icon(size: int = SIZE) -> Image.Image:
     teal = (13, 116, 133, 255)
     orange = (255, 140, 40, 255)
 
-    # ゴミ箱の取っ手と蓋
+    # 💡 ゴミ箱の取っ手と蓋
     draw.rounded_rectangle(
         [s(420), s(196), s(604), s(272)], radius=s(34), fill=white
     )
@@ -69,7 +67,7 @@ def draw_icon(size: int = SIZE) -> Image.Image:
         [s(250), s(282), s(774), s(368)], radius=s(42), fill=white
     )
 
-    # ゴミ箱の本体（台形）
+    # 💡 ゴミ箱の本体（台形）
     draw.polygon(
         [
             (s(302), s(404)),
@@ -79,13 +77,13 @@ def draw_icon(size: int = SIZE) -> Image.Image:
         ],
         fill=white,
     )
-    # 本体の縦スリット
+    # 💡 本体の縦スリット
     for x in (408, 490, 572):
         draw.rounded_rectangle(
             [s(x), s(470), s(x + 44), s(768)], radius=s(22), fill=teal
         )
 
-    # 右下のチェックバッジ（きれいに消えた印）
+    # 💡 右下のチェックバッジ（きれいに消えた印）
     draw.ellipse(
         [s(618), s(618), s(908), s(908)], fill=orange
     )
@@ -101,7 +99,7 @@ def draw_icon(size: int = SIZE) -> Image.Image:
         joint="curve",
     )
 
-    # きらめき
+    # 💡 きらめき
     for cx, cy, r in ((214, 214, 42), (812, 300, 30)):
         draw.polygon(
             [

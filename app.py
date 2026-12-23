@@ -1,6 +1,4 @@
-# ------------------
-# Mabu Uninstaller の画面（PySide6）
-# ------------------
+# 🎨 Mabu Uninstaller の画面（PySide6）
 
 from __future__ import annotations
 
@@ -49,9 +47,7 @@ from PySide6.QtWidgets import (
 import core
 from core import InstalledApp, LeftoverItem
 
-# ------------------
-# テーマ（ライト既定、ダーク切替可）
-# ------------------
+# 📌 テーマ（ライト既定、ダーク切替可）
 
 DARK_STYLE = """
 QMainWindow, QDialog { background: #171a21; color: #e6e9f0; }
@@ -158,9 +154,7 @@ QScrollBar::handle:vertical { background: #c8c8c8; border-radius: 0; }
 STYLE = LIGHT_STYLE
 
 
-# ------------------
-# 補助
-# ------------------
+# 📌 補助
 
 
 class SortableItem(QTableWidgetItem):
@@ -205,9 +199,7 @@ def restart_as_admin() -> bool:
     return result > 32
 
 
-# ------------------
-# アンインストール実行スレッド
-# ------------------
+# 🚀 アンインストール実行スレッド
 
 
 def app_icon_path() -> str:
@@ -251,7 +243,7 @@ class UninstallWorker(QThread):
         try:
             process = subprocess.Popen(self.command, shell=False)
             code = process.wait()
-            # 子プロセスで続行するアンインストーラー向けに少し待つ
+            # 💡 子プロセスで続行するアンインストーラー向けに少し待つ
             time.sleep(1.5)
             self.finished_with.emit(code, "")
         except Exception as exc:  # 起動失敗など
@@ -275,9 +267,7 @@ class StoreLoadWorker(QThread):
             self.finished_with.emit([], str(exc))
 
 
-# ------------------
-# アンインストール確認ダイアログ
-# ------------------
+# 🧪 アンインストール確認ダイアログ
 
 
 class RestorePointWorker(QThread):
@@ -523,9 +513,7 @@ class UninstallConfirmDialog(QDialog):
         layout.addLayout(buttons)
 
 
-# ------------------
-# 実行中プロセス・サービスの停止確認ダイアログ
-# ------------------
+# 🧪 実行中プロセス・サービスの停止確認ダイアログ
 
 
 class RuntimeStopDialog(QDialog):
@@ -618,9 +606,7 @@ class RuntimeStopDialog(QDialog):
 
 
 
-# ------------------
-# 残骸スキャン結果ダイアログ
-# ------------------
+# 📝 残骸スキャン結果ダイアログ
 
 
 class HistoryDialog(QDialog):
@@ -856,9 +842,7 @@ class LeftoverDialog(QDialog):
         self.table.itemChanged.connect(lambda _item: self._update_summary())
         self._update_summary()
 
-    # ------------------
-    # 表の表示
-    # ------------------
+    # 🎨 表の表示
 
     def _fill(self) -> None:
         self.table.setRowCount(0)
@@ -920,9 +904,7 @@ class LeftoverDialog(QDialog):
         self.summary_label.setText(text)
         self.delete_button.setEnabled(bool(checked))
 
-    # ------------------
-    # 片付けの実行
-    # ------------------
+    # 📌 片付けの実行
 
     def _delete_selected(self) -> None:
         checked = self._checked_items()
@@ -957,7 +939,7 @@ class LeftoverDialog(QDialog):
         failures: list[str] = []
 
         if file_paths:
-            # 保護対象が混ざっていないか最後に確認する
+            # 🧪 保護対象が混ざっていないか最後に確認する
             safe_paths = [p for p in file_paths if not core.is_protected(p)]
             for path in file_paths:
                 if path not in safe_paths:
@@ -1050,9 +1032,7 @@ class LeftoverDialog(QDialog):
         QMessageBox.information(self, "片付け結果", message)
 
 
-# ------------------
-# メインウィンドウ
-# ------------------
+# 📌 メインウィンドウ
 
 
 class MainWindow(QMainWindow):
@@ -1094,9 +1074,7 @@ class MainWindow(QMainWindow):
         if self.pending_path:
             QTimer.singleShot(350, self._handle_pending_path)
 
-    # ------------------
-    # 画面構築
-    # ------------------
+    # 🎨 画面構築
 
     def _apply_theme(self, theme: str, save: bool = True) -> None:
         self.theme = theme if theme in ("light", "dark") else "light"
@@ -1117,7 +1095,7 @@ class MainWindow(QMainWindow):
         return action
 
     def _build_menu(self) -> None:
-        # ファイル
+        # 📁 ファイル
         file_menu = self.menuBar().addMenu("ファイル")
         file_menu.addAction(
             self._make_action(
@@ -1153,7 +1131,7 @@ class MainWindow(QMainWindow):
             self._make_action("quit", "終了", self.close, "Ctrl+Q")
         )
 
-        # 操作（右クリックメニューと同じ並び）
+        # 💡 操作（右クリックメニューと同じ並び）
         action_menu = self.menuBar().addMenu("操作")
         for action in self._app_actions():
             if action is None:
@@ -1161,7 +1139,7 @@ class MainWindow(QMainWindow):
             else:
                 action_menu.addAction(action)
 
-        # 表示
+        # 🎨 表示
         view_menu = self.menuBar().addMenu("表示")
         mode_group = QActionGroup(self)
         self.mode_actions: dict[str, QAction] = {}
@@ -1210,7 +1188,7 @@ class MainWindow(QMainWindow):
             color_group.addAction(color_action)
             color_menu.addAction(color_action)
 
-        # ヘルプ
+        # 💡 ヘルプ
         help_menu = self.menuBar().addMenu("ヘルプ")
         help_menu.addAction(
             self._make_action("usage", "使い方", self.show_usage)
@@ -1268,7 +1246,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # プログラム一覧（3列だけのコンパクト表示）
+        # 🎨 プログラム一覧（3列だけのコンパクト表示）
         self.table = QTableWidget(0, 3)
         self.table.setHorizontalHeaderLabels(
             ["プログラム名", "サイズ", "インストール日"]
@@ -1298,7 +1276,7 @@ class MainWindow(QMainWindow):
         self.table.setColumnWidth(2, 130)
         layout.addWidget(self.table, stretch=1)
 
-        # 下部バー: 左に検索、右に件数と合計サイズ
+        # 💡 下部バー: 左に検索、右に件数と合計サイズ
         bottom = QWidget()
         bottom.setObjectName("bottomBar")
         bottom_layout = QHBoxLayout(bottom)
@@ -1318,11 +1296,11 @@ class MainWindow(QMainWindow):
         bottom_layout.addWidget(self.status_label)
         layout.addWidget(bottom)
 
-        # アイコンは少しずつ後付けする（件数が多いときの固まり防止）
+        # 💡 アイコンは少しずつ後付けする（件数が多いときの固まり防止）
         self.icon_timer = QTimer(self)
         self.icon_timer.setInterval(10)
         self.icon_timer.timeout.connect(self._load_some_icons)
-        # Storeアプリのサイズも少しずつ後付けする
+        # 💡 Storeアプリのサイズも少しずつ後付けする
         self.size_timer = QTimer(self)
         self.size_timer.setInterval(10)
         self.size_timer.timeout.connect(self._load_some_sizes)
@@ -1349,9 +1327,7 @@ class MainWindow(QMainWindow):
     def set_status(self, message: str) -> None:
         self.status_label.setText(message)
 
-    # ------------------
-    # 一覧の読み込みと表示
-    # ------------------
+    # 📁 一覧の読み込みと表示
 
     def reload(self) -> None:
         self.settings.setValue("show_system", self.system_check.isChecked())
@@ -1507,7 +1483,7 @@ class MainWindow(QMainWindow):
                     name_item.setIcon(icon)
 
     def _load_some_sizes(self) -> None:
-        # Storeアプリはサイズ情報がないためフォルダから測る（読めない場合は - のまま）
+        # 💡 Storeアプリはサイズ情報がないためフォルダから測る（読めない場合は - のまま）
         for _ in range(3):
             if not self.size_queue:
                 self.size_timer.stop()
@@ -1603,9 +1579,7 @@ class MainWindow(QMainWindow):
                 menu.addAction(action)
         menu.exec(self.table.viewport().mapToGlobal(position))
 
-    # ------------------
-    # キー操作（タイプして検索、Enterで削除）
-    # ------------------
+    # 📌 キー操作（タイプして検索、Enterで削除）
 
     def eventFilter(self, watched, event) -> bool:
         if watched is self.table and event.type() == QEvent.KeyPress:
@@ -1630,9 +1604,7 @@ class MainWindow(QMainWindow):
                 return True
         return super().eventFilter(watched, event)
 
-    # ------------------
-    # エントリ削除・検索・プロパティ
-    # ------------------
+    # 📌 エントリ削除・検索・プロパティ
 
     def remove_entry_selected(self) -> None:
         app = self.selected_app()
@@ -1734,13 +1706,9 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
 
-    # ------------------
-    # アンインストール
-    # ------------------
+    # 🚀 アンインストール
 
-    # ------------------
-    # 復元ポイント
-    # ------------------
+    # 💾 復元ポイント
 
     def _restore_point_default(self) -> bool:
         return bool(
@@ -1803,7 +1771,7 @@ class MainWindow(QMainWindow):
             result.get("message", "復元ポイントを作成できませんでした。")
         )
         if "24時間以内" in message:
-            # 次回から同じ警告を繰り返さない
+            # ⚠️ 次回から同じ警告を繰り返さない
             self.settings.setValue(
                 "restore_point_last_created", time.time()
             )
@@ -1861,9 +1829,7 @@ class MainWindow(QMainWindow):
         self.worker.finished_with.connect(self._uninstall_finished)
         self.worker.start()
 
-    # ------------------
-    # 一括アンインストール
-    # ------------------
+    # 🚀 一括アンインストール
 
     def _uninstall_batch(self, apps: list[InstalledApp]) -> None:
         dialog = BatchConfirmDialog(
@@ -2074,9 +2040,7 @@ class MainWindow(QMainWindow):
                 self, "完了", "アンインストールが終了しました。"
             )
 
-    # ------------------
-    # 残骸スキャン
-    # ------------------
+    # 📌 残骸スキャン
 
     def scan_selected_leftovers(self) -> None:
         apps = self.selected_apps()
@@ -2211,7 +2175,7 @@ class MainWindow(QMainWindow):
                     "管理者で再起動すると止められる場合があります"
                     "（ファイル > 管理者で再起動）"
                 )
-            # サービス停止でプロセスも終わることがあるため取り直す
+            # 🧹 サービス停止でプロセスも終わることがあるため取り直す
             time.sleep(0.5)
             processes = core.dedupe_processes(
                 [
@@ -2328,9 +2292,7 @@ class MainWindow(QMainWindow):
         dialog.changed.connect(self.reload)
         dialog.exec()
 
-    # ------------------
-    # その他の操作
-    # ------------------
+    # 📌 その他の操作
 
     def open_folder(self) -> None:
         app = self.selected_app()
@@ -2421,9 +2383,7 @@ class MainWindow(QMainWindow):
                 self, "管理者で再起動", "管理者権限での起動がキャンセルされました。"
             )
 
-    # ------------------
-    # エクスプローラーの右クリックメニュー連携
-    # ------------------
+    # 📌 エクスプローラーの右クリックメニュー連携
 
     def _launcher_command(self) -> list[str]:
         """右クリックメニューから自分を起動するためのコマンド。"""
@@ -2573,9 +2533,7 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
 
-# ------------------
-# 起動
-# ------------------
+# 🚀 起動
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2611,7 +2569,7 @@ def main(argv: list[str] | None = None) -> int:
     window.show()
 
     if screenshot_path:
-        # 画面確認用: 1行目を選んで撮って終了する
+        # 🧪 画面確認用: 1行目を選んで撮って終了する
         if window.table.rowCount():
             window.table.selectRow(0)
         app.processEvents()

@@ -1,7 +1,5 @@
 @echo off
-rem ------------------------------------------
-rem 単体 exe（dist\MabuUninstaller.exe）を作る
-rem ------------------------------------------
+rem 📌 単体 exe（dist\MabuUninstaller.exe）を作る
 setlocal
 cd /d %~dp0
 
