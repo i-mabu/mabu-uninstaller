@@ -1,3 +1,4 @@
+# 📌 テスト→単体exe＋インストーラー作成。タグ時はプレリリースとして公開する
 name: CI
 
 on:
@@ -45,6 +46,7 @@ jobs:
             dist/MabuUninstaller.exe
             dist/MabuUninstaller-Setup-*.exe
 
+  # 📦 実機未確認のためプレリリース（Latestにしない）で公開する
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test-and-build
@@ -53,13 +55,58 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
           name: MabuUninstaller
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            MabuUninstaller.exe
-            MabuUninstaller-Setup-*.exe
-          generate_release_notes: true
+          path: artifacts
+      # 💡 配布ファイル名を <名前>-<版>-<対象> 形式に揃え、チェックサムを添える
+      - name: Rename artifacts and checksum
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          mkdir -p dist
+          mv artifacts/MabuUninstaller.exe \
+            "dist/mabu-uninstaller-${version}-windows-x64.exe"
+          mv artifacts/MabuUninstaller-Setup-*.exe \
+            "dist/mabu-uninstaller-${version}-setup-x64.exe"
+          cd dist && sha256sum *.exe > SHA256SUMS && cat SHA256SUMS
+      # 📝 本文は実機確認状況・署名の注意＋CHANGELOG該当節の転記
+      - name: Generate release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          tag = os.environ["TAG"]
+          version = tag.lstrip("v")
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(
+              rf"^## v?{re.escape(version)}\b.*?(?=^## |\Z)", text, re.M | re.S
+          )
+          section = match.group(0).strip() if match else ""
+          header = (
+              "> **実機確認: 未実施**（Windows実機での動作確認がまだのため、"
+              "プレリリースとして公開しています。Latestにはしていません）。\n\n"
+              "⚠️ インストーラー・単体exeともコード署名（Authenticode）が"
+              "ないため、初回実行時にWindows SmartScreenの警告が表示されます。"
+              "配布物の正しさは添付のSHA256SUMSで確認してください。\n\n"
+              "添付物は単体exe・Inno Setupインストーラー・SHA256SUMSです。"
+              "アンインストールや強制削除は対象アプリと残骸を削除する操作のため、"
+              "実行前の確認画面と復元ポイント作成を推奨します。"
+          )
+          pathlib.Path("release-notes.md").write_text(
+              header + "\n\n" + section + "\n", encoding="utf-8"
+          )
+          PY
+          cat release-notes.md
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: >-
+          gh release create "$TAG" dist/*.exe dist/SHA256SUMS
+          --title "Mabu Uninstaller $TAG"
+          --notes-file release-notes.md
+          --prerelease
