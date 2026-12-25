@@ -10,8 +10,40 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # 💡 キャンセルはPRのみ（main・タグの実行は最後まで通す）
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+
 jobs:
+  # 🧪 対応Python（PySide6 6.6系のwheelがある3.11/3.12）でテストする
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      # 🧪 テスト0件の素通りを防ぐ
+      - name: Run tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover tests -v 2>&1 | tee test.log
+          grep -Eq '^Ran [1-9][0-9]* test' test.log
+
   test-and-build:
+    needs: test
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -22,9 +54,14 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pyinstaller
+          python -m pip install -r requirements.txt "pyinstaller>=6,<7"
+      # 🧪 テスト0件の素通りを防ぐ
       - name: Run tests
-        run: python -m unittest discover tests -v
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover tests -v 2>&1 | tee test.log
+          grep -Eq '^Ran [1-9][0-9]* test' test.log
       - name: Build single-file exe
         run: >-
           python -m PyInstaller --noconfirm --onefile --windowed
@@ -45,6 +82,7 @@ jobs:
           path: |
             dist/MabuUninstaller.exe
             dist/MabuUninstaller-Setup-*.exe
+          if-no-files-found: error
 
   # 📦 実機未確認のためプレリリース（Latestにしない）で公開する
   release:
@@ -56,6 +94,20 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      # 🔎 タグとアプリ内バージョン・インストーラー定義の一致を確認する
+      - name: Verify version matches tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, sys
+          version = os.environ["TAG"].lstrip("v").split("-")[0]
+          core = re.search(r'APP_VERSION = "([^"]+)"', pathlib.Path("core.py").read_text(encoding="utf-8"))
+          iss = re.search(r'#define MyAppVersion "([^"]+)"', pathlib.Path("installer/MabuUninstaller.iss").read_text(encoding="utf-8"))
+          for name, m in [("core.py", core), ("installer", iss)]:
+              if not m or m.group(1) != version:
+                  sys.exit(f"版不一致: {name}={m.group(1) if m else '?'} tag={version}")
+          PY
       - uses: actions/download-artifact@v7
         with:
           name: MabuUninstaller
@@ -86,6 +138,8 @@ jobs:
               rf"^## v?{re.escape(version)}\b.*?(?=^## |\Z)", text, re.M | re.S
           )
           section = match.group(0).strip() if match else ""
+          if not section:
+              raise SystemExit(f"CHANGELOG.md に {version} の節がありません")
           header = (
               "> **実機確認: 未実施**（Windows実機での動作確認がまだのため、"
               "プレリリースとして公開しています。Latestにはしていません）。\n\n"
@@ -110,3 +164,15 @@ jobs:
           --title "Mabu Uninstaller $TAG"
           --notes-file release-notes.md
           --prerelease
+
+  # 🔐 秘密情報の混入を履歴全体で検査する（検出値はログへ再掲しない）
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

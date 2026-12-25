@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- CI: Python 3.11/3.12のテストマトリクス、テスト0件ガード、秘密スキャン、タグとバージョン・CHANGELOG節の一致検証、成果物欠落時のエラー化、PRのみキャンセルを追加。
+
 - Documentation: added English and Japanese READMEs (README.md / README.ja.md) and bilingual CONTRIBUTING / SECURITY docs.
 
 ## 0.12.0
