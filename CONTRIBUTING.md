@@ -21,3 +21,15 @@ Bug reports and improvement suggestions are welcome.
   or pull requests. Paste only the necessary parts of logs, redacted.
 - Comment headings use the one-line emoji format (for example
   `# 📌 ○○`), and comment bodies are written in Japanese.
+
+## Versioning
+
+- Semantic Versioning. Tags are GPG-signed and named `vX.Y.Z` only.
+- Record changes under `## [Unreleased]` in `CHANGELOG.md`; on release,
+  rename that section to `## [X.Y.Z] - YYYY-MM-DD`.
+- Keep every version mention (package definition, README, in-app display,
+  tests) in sync with the tag. Never tag a version whose mentions are stale.
+- Releases are created from the tag by `.github/workflows/release.yml`,
+  which verifies that the tag matches the version definition and that the
+  CHANGELOG section exists. Release notes come from that section and state
+  whether the version is deployed / verified on real devices.
