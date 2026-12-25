@@ -114,7 +114,7 @@ jobs:
               if not m or m.group(1) != version:
                   sys.exit(f"版不一致: {name}={m.group(1) if m else '?'} tag={version}")
           PY
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: MabuUninstaller
           path: artifacts
