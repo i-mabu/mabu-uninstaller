@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Documentation: added English and Japanese READMEs (README.md / README.ja.md) and bilingual CONTRIBUTING / SECURITY docs.
+
 ## 0.12.0
 
 最初の公開版。

@@ -1,19 +1,21 @@
 # Security Policy
 
-## 脆弱性の報告
+[English](SECURITY.md) | [日本語](SECURITY.ja.md)
 
-脆弱性を見つけた場合は、公開 Issue ではなく GitHub の
-Private Vulnerability Reporting（Security タブ）から報告してください。
+## Reporting a vulnerability
 
-## 設計上の安全策
+If you find a vulnerability, please report it via GitHub's Private
+Vulnerability Reporting (Security tab) instead of a public issue.
 
-- ファイル・フォルダの削除は完全削除ではなくゴミ箱への移動です。
-- レジストリ・スタートアップ登録・サービスの削除前には
-  `.reg` バックアップ、タスク削除前には XML バックアップを作ります。
-- Windows フォルダや Program Files 直下などの保護対象は
-  残骸候補に出しません。
-- サービス・プロセスの停止対象は、実行ファイルがインストール先
-  フォルダ配下にあるものだけです。システムプロセスと中核サービスは
-  保護リストで除外します。
-- 右クリックメニュー連携は HKCU への登録のみで、管理者権限を
-  要求しません。
+## Built-in safeguards
+
+- Files and folders are moved to the Recycle Bin, not permanently deleted.
+- Before deleting registry keys, startup entries, or services, a `.reg`
+  backup is created; before deleting tasks, an XML backup.
+- Protected locations such as the Windows folder and the root of
+  Program Files are never offered as leftover candidates.
+- Services and processes are only stopped if their executable lives
+  under the app's install directory. System processes and core services
+  are excluded via a protection list.
+- The Explorer context-menu integration registers under HKCU only and
+  does not require administrator rights.
