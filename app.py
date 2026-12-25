@@ -1690,6 +1690,10 @@ class MainWindow(QMainWindow):
                 "アンインストールコマンド",
                 core.prepare_uninstall_command(app) or "-",
             ),
+            (
+                "サイレント用コマンド",
+                core.prepare_uninstall_command(app, quiet=True) or "-",
+            ),
         ]
         for label, value in rows:
             value_label = QLabel(value)
@@ -2352,12 +2356,14 @@ class MainWindow(QMainWindow):
             self,
             "一覧を書き出す",
             "installed-apps.csv",
-            "CSV (*.csv);;HTML (*.html);;テキスト (*.txt)",
+            "CSV (*.csv);;JSON (*.json);;HTML (*.html);;テキスト (*.txt)",
         )
         if not path:
             return
         extension = os.path.splitext(path)[1].lower()
-        if extension == ".html":
+        if extension == ".json":
+            fmt = "json"
+        elif extension == ".html":
             fmt = "html"
         elif extension == ".txt":
             fmt = "txt"
@@ -2556,6 +2562,48 @@ def main(argv: list[str] | None = None) -> int:
             if index + 1 < len(args):
                 pending_path = args[index + 1]
                 pending_action = action_name
+
+    # 💡 GUIを開かない一覧書き出し（削除は行わない）
+    if "--export-list" in args:
+        index = args.index("--export-list")
+        if index + 1 >= len(args):
+            print("--export-list には保存先パスが必要です", file=sys.stderr)
+            return 2
+        export_path = args[index + 1]
+        fmt = os.path.splitext(export_path)[1].lower().lstrip(".") or "csv"
+        if "--format" in args:
+            fmt_index = args.index("--format")
+            if fmt_index + 1 >= len(args):
+                print("--format には形式が必要です", file=sys.stderr)
+                return 2
+            fmt = args[fmt_index + 1].lower()
+        if fmt not in ("csv", "json", "html", "txt"):
+            print(f"未対応の形式です: {fmt}", file=sys.stderr)
+            return 2
+        try:
+            if demo:
+                apps = (
+                    core.demo_store_apps()
+                    if "--store" in args
+                    else core.demo_apps()
+                )
+            elif "--store" in args:
+                apps = core.load_store_apps(
+                    include_system="--include-system" in args
+                )
+            else:
+                apps = core.load_installed_apps(
+                    include_system="--include-system" in args,
+                    include_updates="--include-updates" in args,
+                )
+            encoding = "utf-8-sig" if fmt in ("csv", "txt") else "utf-8"
+            with open(export_path, "w", encoding=encoding, newline="") as handle:
+                handle.write(core.export_apps(apps, fmt))
+        except OSError as exc:
+            print(f"書き出せませんでした: {exc}", file=sys.stderr)
+            return 1
+        print(f"{len(apps)} 件を書き出しました: {export_path}")
+        return 0
 
     app = QApplication(sys.argv)
     app.setApplicationName(core.APP_NAME)

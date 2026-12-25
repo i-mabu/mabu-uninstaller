@@ -41,7 +41,7 @@ the folders, settings, startup entries, and scheduled tasks left behind.
 - **Removal history**: Uninstalls, leftover deletions, restore points,
   and more are recorded in `Documents\MabuUninstaller\history.jsonl`;
   search and export to CSV via "File > Removal history..." (`Ctrl+H`).
-- **More**: Light / dark themes, export the list as CSV / HTML / text,
+- **More**: Light / dark themes, export the list as CSV / JSON / HTML / text,
   toggle system components and updates, restart as administrator.
 
 ## Safety by design
@@ -63,7 +63,7 @@ the folders, settings, startup entries, and scheduled tasks left behind.
 
 ### Standalone executable
 
-Download the installer `MabuUninstaller-Setup-0.12.0.exe` (recommended)
+Download the installer `MabuUninstaller-Setup-0.13.0.exe` (recommended)
 or the standalone `MabuUninstaller.exe` from [Releases](../../releases)
 and run it. The installer defaults to a per-user install without
 administrator rights, and can optionally add a Start menu entry and the
@@ -84,7 +84,7 @@ Windows 10 / 11 and Python 3.11 or later are required.
 To build the standalone executable yourself, run `build_windows.bat`
 to produce `dist\MabuUninstaller.exe`. For the installer, install
 Inno Setup 6 and run `build_installer.bat` to produce
-`dist\MabuUninstaller-Setup-0.12.0.exe` (script:
+`dist\MabuUninstaller-Setup-0.13.0.exe` (script:
 `installer/MabuUninstaller.iss`). Builds use Python 3.12 +
 PySide6-Essentials 6.6.3.1 + PyInstaller (newer Qt depends on the
 Windows `icuuc.dll`, hence the pin).
@@ -93,6 +93,13 @@ To see the UI with sample data (demo mode):
 
 ```bat
 .venv\Scripts\python.exe main.py --demo
+```
+
+You can also export the list without opening the GUI (nothing is removed):
+
+```bat
+MabuUninstaller.exe --export-list installed-apps.json
+MabuUninstaller.exe --export-list store-apps.csv --store
 ```
 
 ## Notes

@@ -38,7 +38,7 @@ Windows 向けの、インストール済みアプリ削除＋残骸片付けツ
 - **削除履歴**: アンインストール・残骸削除・復元ポイントなどを
   `ドキュメント\MabuUninstaller\history.jsonl` に記録し、
   「ファイル > 削除履歴…」（Ctrl+H）で検索・CSV書き出しできます。
-- **その他**: ライト / ダーク配色、一覧の CSV / HTML / テキスト書き出し、
+- **その他**: ライト / ダーク配色、一覧の CSV / JSON / HTML / テキスト書き出し、
   システムコンポーネント・更新プログラムの表示切替、管理者で再起動。
 
 ## 安全側の設計
@@ -60,7 +60,7 @@ Windows 向けの、インストール済みアプリ削除＋残骸片付けツ
 ### 単体 exe
 
 [Releases](../../releases) からインストーラー
-`MabuUninstaller-Setup-0.12.0.exe`（推奨）または単体
+`MabuUninstaller-Setup-0.13.0.exe`（推奨）または単体
 `MabuUninstaller.exe` をダウンロードして実行してください。
 インストーラーは既定で管理者権限なしのユーザー単位インストールで、
 スタートメニュー登録と、右クリックメニュー連携の追加を選べます。
@@ -80,7 +80,7 @@ Windows 10 / 11、Python 3.11 以上が必要です。
 単体 exe を自分で作る場合は `build_windows.bat` を実行すると
 `dist\MabuUninstaller.exe` ができます。インストーラーは
 Inno Setup 6 を入れたうえで `build_installer.bat` を実行すると
-`dist\MabuUninstaller-Setup-0.12.0.exe` ができます
+`dist\MabuUninstaller-Setup-0.13.0.exe` ができます
 （スクリプトは `installer/MabuUninstaller.iss`）。ビルドは Python 3.12 +
 PySide6-Essentials 6.6.3.1 + PyInstaller を使います
 （新しい Qt は Windows の `icuuc.dll` に依存するため固定しています）。
@@ -89,6 +89,13 @@ PySide6-Essentials 6.6.3.1 + PyInstaller を使います
 
 ```bat
 .venv\Scripts\python.exe main.py --demo
+```
+
+GUIを開かずに一覧だけ書き出すこともできます（削除は行いません）:
+
+```bat
+MabuUninstaller.exe --export-list installed-apps.json
+MabuUninstaller.exe --export-list store-apps.csv --store
 ```
 
 ## 注意

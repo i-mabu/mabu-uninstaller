@@ -192,6 +192,16 @@ class ExportTest(unittest.TestCase):
         txt_text = core.export_apps(apps, "txt")
         self.assertIn("インストール済みアプリ一覧", txt_text)
 
+    def test_export_json(self):
+        import json
+
+        apps = core.demo_apps()[:1]
+        data = json.loads(core.export_apps(apps, "json"))
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["apps"][0]["name"], apps[0].name)
+        self.assertIn("uninstall_command", data["apps"][0])
+        self.assertIn("quiet_uninstall_command", data["apps"][0])
+
 
 class NormalizeTest(unittest.TestCase):
     def test_normalize(self):

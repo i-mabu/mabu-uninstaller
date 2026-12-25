@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import html
 import io
+import json
 import os
 import re
 import subprocess
@@ -20,7 +21,7 @@ except ImportError:  # Windows 以外ではデモ表示のみ
     winreg = None  # type: ignore[assignment]
 
 APP_NAME = "Mabu Uninstaller"
-APP_VERSION = "0.12.0"
+APP_VERSION = "0.13.0"
 
 UNINSTALL_KEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
 
@@ -2174,6 +2175,31 @@ def demo_history() -> list[HistoryEntry]:
 
 
 def export_apps(apps: list[InstalledApp], fmt: str) -> str:
+    # 💡 JSON形式は再インストール前の棚卸しや他ツール連携用
+    if fmt == "json":
+        records = [
+            {
+                "name": app.name,
+                "publisher": app.publisher,
+                "version": app.version,
+                "size_bytes": app.size_bytes,
+                "install_date": app.install_date,
+                "install_location": app.install_location,
+                "uninstall_command": prepare_uninstall_command(app),
+                "quiet_uninstall_command": prepare_uninstall_command(
+                    app, quiet=True
+                ),
+                "is_store": app.is_store,
+                "package_full_name": app.package_full_name,
+                "registry_path": app.registry_path,
+            }
+            for app in apps
+        ]
+        return json.dumps(
+            {"count": len(records), "apps": records},
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n"
     if fmt == "csv":
         buffer = io.StringIO()
         writer = csv.writer(buffer)

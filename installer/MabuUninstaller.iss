@@ -3,7 +3,7 @@
 ; build_installer.bat でコンパイルする。
 
 #define MyAppName "Mabu Uninstaller"
-#define MyAppVersion "0.12.0"
+#define MyAppVersion "0.13.0"
 #define MyAppPublisher "i-mabu"
 #define MyAppExeName "MabuUninstaller.exe"
 
