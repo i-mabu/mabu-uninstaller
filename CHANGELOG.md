@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 依存関係の不安定化を防ぐ機構をそろえた（PyInstallerを `requirements-build.txt` へ分離して固定、`requirements.lock.txt`・ロック一致検査・CI依存監査 `pip-audit`、Dependabotのminor/patchグループ化・major分離、更新・戻し手順の文書化）
+
 - 参考プロジェクト比較による改善（#1）: 一覧のJSON書き出し、プロパティへのサイレント用コマンド表示、GUIを開かない `--export-list` CLIを追加し、バージョンを0.13.0へ更新
 
 - イシューフォーム・PRテンプレートの表記を英日併記の統一形へそろえた。あわせて空イシューを無効化した（リポジトリ固有項目は保持）
