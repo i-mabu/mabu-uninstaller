@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- DependabotにPySide6-Essentials / shiboken6のignoreを
+  追加した。新しいQtのWindows icuuc.dll依存を避けるため
+  6.6.3.1へ意図的に固定しており、固定を外す判断が出るまで
+  6.6.3.2以上の更新提案を止める。あわせてCIのtestジョブを
+  仮想環境へ隔離し、Windowsのコンソール文字コードで
+  日本語出力が落ちないようUTF-8化した
+
 - 依存関係の不安定化を防ぐ機構をそろえた（PyInstallerを `requirements-build.txt` へ分離して固定、`requirements.lock.txt`・ロック一致検査・CI依存監査 `pip-audit`、Dependabotのminor/patchグループ化・major分離、更新・戻し手順の文書化）
 
 - 参考プロジェクト比較による改善（#1）: 一覧のJSON書き出し、プロパティへのサイレント用コマンド表示、GUIを開かない `--export-list` CLIを追加し、バージョンを0.13.0へ更新
