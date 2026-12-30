@@ -18,3 +18,5 @@ screenshot*.png
 Thumbs.db
 .vscode/
 .idea/
+*.log
+test.log

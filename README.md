@@ -64,7 +64,7 @@ the folders, settings, startup entries, and scheduled tasks left behind.
 ### Standalone executable
 
 Download the installer `MabuUninstaller-Setup-0.13.0.exe` (recommended)
-or the standalone `MabuUninstaller.exe` from [Releases](../../releases)
+or the standalone `MabuUninstaller.exe` from [Releases](https://github.com/i-mabu/mabu-uninstaller/releases)
 and run it. The installer defaults to a per-user install without
 administrator rights, and can optionally add a Start menu entry and the
 Explorer context-menu integration. Neither binary is code-signed, so

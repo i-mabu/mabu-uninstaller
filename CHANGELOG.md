@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- READMEのReleasesリンクを絶対URL化し（GitHub外で読んでも辿れるように）、`.gitignore` にログファイルを追加した
+
 - DependabotにPySide6-Essentials / shiboken6のignoreを
   追加した。新しいQtのWindows icuuc.dll依存を避けるため
   6.6.3.1へ意図的に固定しており、固定を外す判断が出るまで

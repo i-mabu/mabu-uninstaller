@@ -59,7 +59,7 @@ Windows 向けの、インストール済みアプリ削除＋残骸片付けツ
 
 ### 単体 exe
 
-[Releases](../../releases) からインストーラー
+[Releases](https://github.com/i-mabu/mabu-uninstaller/releases) からインストーラー
 `MabuUninstaller-Setup-0.13.0.exe`（推奨）または単体
 `MabuUninstaller.exe` をダウンロードして実行してください。
 インストーラーは既定で管理者権限なしのユーザー単位インストールで、
