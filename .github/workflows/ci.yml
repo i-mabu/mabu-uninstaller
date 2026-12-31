@@ -124,9 +124,9 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re, sys
           version = os.environ["TAG"].lstrip("v").split("-")[0]
-          core = re.search(r'APP_VERSION = "([^"]+)"', pathlib.Path("core.py").read_text(encoding="utf-8"))
+          core = re.search(r'APP_VERSION = "([^"]+)"', pathlib.Path("core_common.py").read_text(encoding="utf-8"))
           iss = re.search(r'#define MyAppVersion "([^"]+)"', pathlib.Path("installer/MabuUninstaller.iss").read_text(encoding="utf-8"))
-          for name, m in [("core.py", core), ("installer", iss)]:
+          for name, m in [("core_common.py", core), ("installer", iss)]:
               if not m or m.group(1) != version:
                   sys.exit(f"版不一致: {name}={m.group(1) if m else '?'} tag={version}")
           PY

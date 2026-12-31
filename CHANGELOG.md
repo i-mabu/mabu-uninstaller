@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 構成最適化: 巨大化した `core.py`（約83KB）を `core_common` / `core_apps` / `core_leftovers` / `core_processes` / `core_startup` / `core_system` / `core_history` / `core_store` へ分割し、`core.py` は従来の名前を再公開するファサードにした。あわせて `app.py`（約98KB）からテーマ・補助・実行スレッド・ダイアログ群とメインウィンドウの操作メソッド群（ミックスイン）を `app_*` モジュールへ分けた。動作は変えず、テスト54件通過とMainWindowのメソッド54件の一致を確認した。版表記の正本は `core_common.APP_VERSION` へ移し、CIのタグ照合も追随させた。
+
 - CONTRIBUTING・SECURITYを日本語正本化し（日本語 `*.md`／英語 `*.en.md`）、言語切替リンクと参照を更新した。
 
 - 文書: 日本語READMEを正本の `README.md` とし、英語READMEを `README.en.md` へ移して、言語切替リンクと参照を更新した。
