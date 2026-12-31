@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 文書: 日本語READMEを正本の `README.md` とし、英語READMEを `README.en.md` へ移して、言語切替リンクと参照を更新した。
+
 - DependabotにPySide6-Essentials / shiboken6のignoreを
   追加した。新しいQtのWindows icuuc.dll依存を避けるため
   6.6.3.1へ意図的に固定しており、固定を外す判断が出るまで
