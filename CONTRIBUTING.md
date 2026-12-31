@@ -1,79 +1,75 @@
 # Contributing
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+[日本語](CONTRIBUTING.md) | [English](CONTRIBUTING.en.md)
 
-Bug reports and improvement suggestions are welcome.
+バグ報告と改善提案を歓迎します。
 
-## Development
+## 開発
 
-- Windows 10 / 11, Python 3.11 or later (3.12 recommended for exe builds)
-- Setup: run `run_windows.bat`, or create a virtual environment and
+- Windows 10 / 11、Python 3.11 以上（exe ビルドは 3.12 推奨）
+- セットアップ: `run_windows.bat` を実行するか、仮想環境を作って
   `pip install -r requirements.txt`
-- Tests: `python -m unittest discover tests`
-- Demo mode: `python main.py --demo`
+- テスト: `python -m unittest discover tests`
+- デモ表示: `python main.py --demo`
 
-## Please note
+## お願い
 
-- Changes to removal logic must not weaken the safety checks (never
-  offering protected locations as candidates, confirmation screens,
-  creating backups).
-- Do not include personal information, tokens, or real paths in issues
-  or pull requests. Paste only the necessary parts of logs, redacted.
-- Comment headings use the one-line emoji format (for example
-  `# 📌 ○○`), and comment bodies are written in Japanese.
+- 削除系の変更は、安全側の判定（保護対象を候補に出さない、
+  確認画面を挟む、バックアップを作る）を弱めないでください。
+- Issue や Pull Request に、個人情報・トークン・実在のパスを
+  含めないでください。ログは必要な部分だけを伏せて貼ってください。
+- コメント見出しは絵文字付き1行形式（例: `# 📌 ○○`）、
+  コメント本文は日本語でお願いします。
 
-## Versioning
+## バージョン管理
 
-- Semantic Versioning. Tags are GPG-signed and named `vX.Y.Z` only.
-- Record changes under `## [Unreleased]` in `CHANGELOG.md`; on release,
-  rename that section to `## [X.Y.Z] - YYYY-MM-DD`.
-- Keep every version mention (package definition, README, in-app display,
-  tests) in sync with the tag. Never tag a version whose mentions are stale.
-- Releases are created from the tag by `.github/workflows/release.yml`,
-  which verifies that the tag matches the version definition and that the
-  CHANGELOG section exists. Release notes come from that section and state
-  whether the version is deployed / verified on real devices.
+- Semantic Versioningに従う。タグはGPG署名付きで、`vX.Y.Z`形式のみを使う。
+- 変更は `CHANGELOG.md` の `## [Unreleased]` へ記録し、リリース時に
+  その節を `## [X.Y.Z] - YYYY-MM-DD` へ改める。
+- バージョン表記（パッケージ定義、README、表示箇所、テスト）は
+  タグと同時に揃える。表記が古いままタグを打たない。
+- Releaseはタグpushを起点に `.github/workflows/release.yml` が作成し、
+  タグと版表記の一致とCHANGELOG該当節の存在を検証する。Release本文は
+  該当節の転記とし、本番反映・実機確認の状態を明記する。
 
-## Issues and pull requests
+## イシューとプルリクエスト
 
-- Create one issue per small topic. Split large work into small topics,
-  open an issue for each, and link the child issues from the parent issue,
-  which keeps only the overall picture.
-- As work progresses, add memo comments to the issue at each milestone:
-  progress, decisions and their reasons, verification results, and
-  remaining work. Before closing an issue, comment the outcome (commits,
-  tests/CI, anything unverified) so the issue alone tells the story.
-- Use the issue templates (bug report / feature request / task).
-  Labels: type `bug` / `enhancement` / `task` / `documentation`,
-  priority `priority: high` / `priority: low`,
-  state `blocked` / `needs decision`.
-- Keep pull requests small and scoped to one issue; link it with
-  `Closes #<number>`. Write verification results in the pull request
-  and merge only with CI green.
-- Commit messages are in English
-  [Conventional Commits](https://www.conventionalcommits.org/) format
-  and commits are GPG-signed.
-- Never write secrets or personal information in issues or pull
-  requests; mask them first.
+- イシューは小さい話題ごとに一つ作成してください。大きな作業は
+  小さい話題へ分けてイシューを切り、親イシューには子イシューへの
+  リンクと全体像だけを残してください。
+- 作業の節目ごとに、進捗・判断と理由・検証結果・残件をメモとして
+  イシューへコメントでまとめて追加してください。イシューを閉じる前に
+  結果（コミット、テスト・CI、未確認事項）をコメントし、イシューだけ
+  読めば経緯が追える形にしてください。
+- イシューテンプレート（バグ報告 / 機能要望 / 作業）を使ってください。
+  ラベルは種類 `bug` / `enhancement` / `task` / `documentation`、
+  優先度 `priority: high` / `priority: low`、
+  状態 `blocked` / `needs decision` です。
+- Pull Request は小さく、1イシューの範囲に絞り、`Closes #<番号>` で
+  イシューと連携してください。検証結果を書き、CI が緑のときだけ
+  マージしてください。
+- コミットメッセージは英語の
+  [Conventional Commits](https://www.conventionalcommits.org/) 形式で、
+  コミットには GPG 署名を付けてください。
+- 秘密情報や個人情報をイシュー・Pull Request に書かないでください。
+  伏せてから貼ってください。
 
-## Dependency updates
+## 依存関係の更新
 
-- Direct dependencies are pinned in the declaration file (`pyproject.toml`,
-  `requirements.txt`, etc.) and transitive ones in
-  `requirements.lock.txt`. Do not return to version ranges. Install with
-  the lock as constraints (for example
-  `pip install . -c requirements.lock.txt`).
-- Updates arrive as Dependabot PRs (weekly; minor/patch grouped, major
-  separate, GitHub Actions included). Merge only when CI (tests, the lock
-  consistency check `scripts/check_dependencies.py`, and the `pip-audit`
-  dependency audit) is green. Review major updates for impact first.
-- To update manually, change the declaration pins and
-  `requirements.lock.txt` in the same change, and pass
-  `python scripts/check_dependencies.py --installed` and
-  `pip-audit -r requirements.lock.txt --no-deps --disable-pip`.
-  Updating only one side is stopped by the CI consistency check.
-- Audit exclusions are allowed one at a time, only when no fixed version
-  exists, with the reason and confirmation date recorded. Remove the
-  exclusion and upgrade once a fix is released.
-- To roll back, revert the update commit so the declaration and lockfile
-  return together. Never revert only one of them.
+- 直接依存は宣言ファイル（`pyproject.toml` / `requirements.txt` 等）で
+  版を固定し、推移的依存は `requirements.lock.txt` で固定します。
+  範囲指定へ戻さないでください。導入はロックを制約に使います
+  （例: `pip install . -c requirements.lock.txt`）。
+- 更新は Dependabot の PR（週次、minor/patch はグループ化、major は
+  個別、GitHub Actions も対象）で提案されます。CI（テスト・ロック一致
+  検査 `scripts/check_dependencies.py`・依存監査 `pip-audit`）が緑の
+  ものだけ取り込んでください。major 更新は変更内容と影響範囲を確認
+  してから取り込んでください。
+- 手で上げる場合は、宣言の固定と `requirements.lock.txt` を同じ変更で
+  更新し、`python scripts/check_dependencies.py --installed` と
+  `pip-audit -r requirements.lock.txt --no-deps --disable-pip` を
+  通してください。片方だけの更新は CI の一致検査で止まります。
+- 監査の除外は、修正版が無い場合だけ理由と確認日を添えて1件ずつ
+  入れてください。修正版が出たら除外を外して版を上げてください。
+- 戻す場合は、更新コミットを revert するだけで宣言とロックが一緒に
+  戻ります。ロックだけ・宣言だけを戻さないでください。
